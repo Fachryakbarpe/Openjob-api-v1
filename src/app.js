@@ -1,0 +1,17 @@
+import express from 'express';
+import routes from './routes/index.js';
+import errorHandler from './middlewares/errorHandler.js';
+import { NotFoundError } from './exceptions/index.js';
+
+const app = express();
+
+app.use(express.json());
+app.use('/', routes);
+
+app.use((req, res, next) => {
+  next(new NotFoundError('Resource tidak ditemukan'));
+});
+
+app.use(errorHandler);
+
+export default app;

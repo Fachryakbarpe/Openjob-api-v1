@@ -17,6 +17,6 @@ router.use('/companies', companiesRoutes);
 router.use('/categories', categoriesRoutes);
 router.use('/jobs', jobsRoutes);
 router.use('/applications', applicationsRoutes);
-router.use('/', bookmarksRoutes); // karena endpoint bookmark ada yang /bookmarks dan /jobs/:jobId/bookmark
+router.use('/', bookmarksRoutes); 
 
 export default router;

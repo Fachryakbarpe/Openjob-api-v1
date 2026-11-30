@@ -1,4 +1,4 @@
-import { AuthenticationError } from './exceptions/index.js';
+import { AuthenticationError } from '../exceptions/index.js';
 import TokenManager from '../tokenize/TokenManager.js';
 
 const authMiddleware = (req, res, next) => {

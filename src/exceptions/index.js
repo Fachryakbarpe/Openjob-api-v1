@@ -1,7 +1,7 @@
-import AuthenticationError from './AuthenticationError';
-import AuthorizationError from './AuthorizationError';
-import NotFoundError from './NotFoundError';
-import InvariantError from './InvariantError';
+import AuthenticationError from './AuthenticationError.js';
+import AuthorizationError from './AuthorizationError.js';
+import NotFoundError from './NotFoundError.js';
+import InvariantError from './InvariantError.js';
 
 export {
   AuthenticationError,

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import AuthenticationsController from '../controllers/AuthenticationsController.js';
 import validate from '../middlewares/validate.js';
+import authMiddleware from '../middlewares/authMiddleware.js';
 import {
   postAuthenticationSchema,
   putAuthenticationSchema,
@@ -11,6 +12,6 @@ const router = Router();
 
 router.post('/', validate(postAuthenticationSchema), AuthenticationsController.postAuthentication);
 router.put('/', validate(putAuthenticationSchema), AuthenticationsController.putAuthentication);
-router.delete('/', validate(deleteAuthenticationSchema), AuthenticationsController.deleteAuthentication);
+router.delete('/', authMiddleware, validate(deleteAuthenticationSchema), AuthenticationsController.deleteAuthentication);
 
 export default router;

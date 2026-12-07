@@ -6,11 +6,11 @@ import {
 } from '../exceptions/index.js';
 
 class CompaniesService {
-  async addCompany({ name, location, description = null }) {
+  async addCompany({ name, location, description = null, ownerId = null }) {
     const id = `company-${nanoid(16)}`;
     const query = {
-      text: 'INSERT INTO companies (id, name, location, description) VALUES($1, $2, $3, $4) RETURNING id',
-      values: [id, name, location, description],
+      text: 'INSERT INTO companies (id, name, location, description, owner_id) VALUES($1, $2, $3, $4, $5) RETURNING id',
+      values: [id, name, location, description, ownerId],
     };
 
     const result = await pool.query(query);
@@ -21,13 +21,13 @@ class CompaniesService {
   }
 
   async getCompanies() {
-    const result = await pool.query('SELECT id, name, location, description, created_at FROM companies');
+    const result = await pool.query('SELECT id, name, location, description, created_at, owner_id FROM companies');
     return result.rows;
   }
 
   async getCompanyById(id) {
     const query = {
-      text: 'SELECT id, name, location, description, created_at FROM companies WHERE id = $1',
+      text: 'SELECT id, name, location, description, owner_id, created_at FROM companies WHERE id = $1',
       values: [id],
     };
 

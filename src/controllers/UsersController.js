@@ -1,4 +1,5 @@
 import usersService from '../services/UsersService.js';
+import CacheServices from '../cache/CacheServices.js';
 
 const UsersController = {
   async postUser(req, res, next) {
@@ -21,12 +22,28 @@ const UsersController = {
   async getUserById(req, res, next) {
     try {
       const { id } = req.params;
-      const user = await usersService.getUserById(id);
+      const cacheKey = 'user:${id}'
 
-      return res.status(200).json({
-        status: 'success',
-        data: user,
-      });
+      try{
+        const cachedUser = await CacheServices.get(cacheKey);
+
+        res.setHeader('X-Data-Source', 'cache');
+        return res.status(200).json({
+          status: 'success',
+          data: JSON.parse(cachedUser),
+        });
+
+      }catch {
+        const user = await usersService.getUserById(id);
+        await CacheServices.set(cacheKey, JSON.stringify(user), 3600);
+
+        res.setHeader('X-Data-Source', 'database');
+        return res.status(200).json({
+          status: 'success',
+          data: user,
+        });
+      }
+
     } catch (error) {
       return next(error);
     }

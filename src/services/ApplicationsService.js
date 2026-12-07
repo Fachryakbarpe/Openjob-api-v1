@@ -17,6 +17,14 @@ class ApplicationsService {
     if (!jobRes.rows.length) {
       throw new InvariantError('Job ID tidak valid');
     }
+
+    const dupRes = await pool.query(
+      'SELECT id FROM applications WHERE user_id = $1 AND job_id = $2',
+      [userId, jobId],
+    );
+    if (dupRes.rows.length > 0) {
+      throw new InvariantError('Anda sudah melamar lowongan ini');
+    }
   }
 
   async addApplication({ user_id: userId, job_id: jobId, status = 'pending' }) {
@@ -24,7 +32,7 @@ class ApplicationsService {
 
     const id = `application-${nanoid(16)}`;
     const query = {
-      text: 'INSERT INTO applications (id, user_id, job_id, status) VALUES($1, $2, $3, $4) RETURNING id',
+      text: 'INSERT INTO applications (id, user_id, job_id, status) VALUES($1, $2, $3, $4) RETURNING id, user_id, job_id, status',
       values: [id, userId, jobId, status],
     };
 
@@ -32,7 +40,7 @@ class ApplicationsService {
     if (!result.rows[0].id) {
       throw new InvariantError('Lamaran gagal ditambahkan');
     }
-    return result.rows[0].id;
+    return result.rows[0];
   }
 
   async getApplications() {
@@ -96,7 +104,7 @@ class ApplicationsService {
 
   async editApplicationStatus(id, { status }) {
     const query = {
-      text: 'UPDATE applications SET status = $1 WHERE id = $2 RETURNING id',
+      text: 'UPDATE applications SET status = $1 WHERE id = $2 RETURNING id, user_id, job_id',
       values: [status, id],
     };
 
@@ -104,11 +112,12 @@ class ApplicationsService {
     if (!result.rows.length) {
       throw new NotFoundError('Gagal memperbarui status lamaran. Id tidak ditemukan');
     }
+    return result.rows[0];
   }
 
   async deleteApplicationById(id) {
     const query = {
-      text: 'DELETE FROM applications WHERE id = $1 RETURNING id',
+      text: 'DELETE FROM applications WHERE id = $1 RETURNING id, user_id, job_id',
       values: [id],
     };
 

@@ -1,9 +1,20 @@
 import companiesService from '../services/CompaniesService.js';
+import CacheServices from '../cache/CacheServices.js';
 
 const CompaniesController = {
   async postCompany(req, res, next) {
     try {
-      const companyId = await companiesService.addCompany(req.body);
+      const { name, location, description } = req.body;
+      const ownerId = req.user ? req.user.id : null;
+      const companyId = await companiesService.addCompany({
+        name,
+        location,
+        description,
+        ownerId,
+      });
+
+      await CacheServices.delete(`company:${companyId}`)
+
       return res.status(201).json({
         status: 'success',
         message: 'Company berhasil ditambahkan',
@@ -27,20 +38,40 @@ const CompaniesController = {
   },
 
   async getCompanyById(req, res, next) {
-    try {
-      const company = await companiesService.getCompanyById(req.params.id);
-      return res.status(200).json({
-        status: 'success',
-        data: company,
-      });
+    try{
+      const { id } = req.params;
+      const cacheKey = `company:${id}`;
+
+      try {
+        const company = await companiesService.getCompanyById(req.params.id);
+        return res.status(200).json({
+          status: 'success',
+          data: company,
+        });
+
+      } catch {
+          const company = await companiesService.getCompanyById(id);
+          await CacheServices.set(cacheKey, JSON.stringify(company), 3600);
+          res.setHeader('X-Data-Source', 'database');
+          return res.status(200).json({
+            status: 'success',
+            data: company,
+          });
+      }
+
     } catch (error) {
       return next(error);
     }
+
+    
   },
 
   async putCompanyById(req, res, next) {
     try {
-      await companiesService.editCompanyById(req.params.id, req.body);
+      const { id } = req.params;
+      await companiesService.editCompanyById(id, req.body);
+      await CacheServices.delete(`company:${id}`);
+
       return res.status(200).json({
         status: 'success',
         message: 'Company berhasil diperbarui',
@@ -52,11 +83,15 @@ const CompaniesController = {
 
   async deleteCompanyById(req, res, next) {
     try {
-      await companiesService.deleteCompanyById(req.params.id);
+      const { id } = req.params;
+      await companiesService.deleteCompanyById(id);
+      await CacheServices.delete(`company:${id}`);
+
       return res.status(200).json({
         status: 'success',
         message: 'Company berhasil dihapus',
       });
+      
     } catch (error) {
       return next(error);
     }

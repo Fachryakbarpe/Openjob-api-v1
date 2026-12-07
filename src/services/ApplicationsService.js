@@ -32,7 +32,7 @@ class ApplicationsService {
 
     const id = `application-${nanoid(16)}`;
     const query = {
-      text: 'INSERT INTO applications (id, user_id, job_id, status) VALUES($1, $2, $3, $4) RETURNING id, user_id, job_id, status',
+      text: 'INSERT INTO applications (id, user_id, job_id, status) VALUES($1, $2, $3, $4) RETURNING id, user_id, job_id, status, created_at',
       values: [id, userId, jobId, status],
     };
 

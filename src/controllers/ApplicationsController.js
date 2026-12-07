@@ -1,5 +1,6 @@
 import applicationsService from '../services/ApplicationsService.js';
 import CacheService from '../cache/CacheServices.js';
+import ProducerService from '../services/ProducerService.js';
 
 const ApplicationsController = {
   async postApplication(req, res, next) {
@@ -8,6 +9,11 @@ const ApplicationsController = {
 
       await CacheService.delete(`applications:user:${application.user_id}`);
       await CacheService.delete(`applications:job:${application.job_id}`);
+
+      await ProducerService.sendMessage(
+        'applications',
+        JSON.stringify({ application_id: application.id }),
+      );
 
       return res.status(201).json({
         status: 'success',

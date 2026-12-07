@@ -35,7 +35,22 @@ class BookmarksService {
 
   async getBookmarksByUserId(userId) {
     const query = {
-      text: `SELECT bookmarks.*, jobs.title AS job_title, companies.name AS company_name
+      text: `SELECT
+               bookmarks.*,
+               jobs.company_id,
+               jobs.category_id,
+               jobs.title AS job_title,
+               jobs.description AS job_description,
+               jobs.job_type,
+               jobs.experience_level,
+               jobs.location_type,
+               jobs.location_city,
+               jobs.salary_min,
+               jobs.salary_max,
+               jobs.is_salary_visible,
+               jobs.status AS job_status,
+               companies.name AS company_name,
+               companies.location AS company_location
              FROM bookmarks
              JOIN jobs ON bookmarks.job_id = jobs.id
              JOIN companies ON jobs.company_id = companies.id

@@ -38,32 +38,29 @@ const CompaniesController = {
   },
 
   async getCompanyById(req, res, next) {
-    try{
+    try {
       const { id } = req.params;
       const cacheKey = `company:${id}`;
 
       try {
-        const company = await companiesService.getCompanyById(req.params.id);
+        const cachedCompany = await CacheServices.get(cacheKey);
+        res.setHeader('X-Data-Source', 'cache');
+        return res.status(200).json({
+          status: 'success',
+          data: JSON.parse(cachedCompany),
+        });
+      } catch {
+        const company = await companiesService.getCompanyById(id);
+        await CacheServices.set(cacheKey, JSON.stringify(company), 3600);
+        res.setHeader('X-Data-Source', 'database');
         return res.status(200).json({
           status: 'success',
           data: company,
         });
-
-      } catch {
-          const company = await companiesService.getCompanyById(id);
-          await CacheServices.set(cacheKey, JSON.stringify(company), 3600);
-          res.setHeader('X-Data-Source', 'database');
-          return res.status(200).json({
-            status: 'success',
-            data: company,
-          });
       }
-
     } catch (error) {
       return next(error);
     }
-
-    
   },
 
   async putCompanyById(req, res, next) {

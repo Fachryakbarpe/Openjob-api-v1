@@ -45,10 +45,20 @@ class ApplicationsService {
 
   async getApplications() {
     const query = `
-      SELECT applications.*, users.name AS user_name, jobs.title AS job_title
+      SELECT
+        applications.*,
+        users.name AS user_name,
+        users.email AS user_email,
+        jobs.title AS job_title,
+        jobs.job_type,
+        jobs.location_type,
+        jobs.location_city,
+        companies.id AS company_id,
+        companies.name AS company_name
       FROM applications
       JOIN users ON applications.user_id = users.id
       JOIN jobs ON applications.job_id = jobs.id
+      JOIN companies ON jobs.company_id = companies.id
       ORDER BY applications.created_at DESC
     `;
     const result = await pool.query(query);
@@ -74,10 +84,21 @@ class ApplicationsService {
 
   async getApplicationsByUserId(userId) {
     const query = {
-      text: `SELECT applications.*, users.name AS user_name, jobs.title AS job_title
+      text: `SELECT
+               applications.*,
+               jobs.company_id,
+               jobs.category_id,
+               jobs.title AS job_title,
+               jobs.job_type,
+               jobs.experience_level,
+               jobs.location_type,
+               jobs.location_city,
+               jobs.status AS job_status,
+               companies.name AS company_name,
+               companies.location AS company_location
              FROM applications
-             JOIN users ON applications.user_id = users.id
              JOIN jobs ON applications.job_id = jobs.id
+             JOIN companies ON jobs.company_id = companies.id
              WHERE applications.user_id = $1
              ORDER BY applications.created_at DESC`,
       values: [userId],
@@ -125,6 +146,7 @@ class ApplicationsService {
     if (!result.rows.length) {
       throw new NotFoundError('Lamaran gagal dihapus. Id tidak ditemukan');
     }
+    return result.rows[0];
   }
 }
 

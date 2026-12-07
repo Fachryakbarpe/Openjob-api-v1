@@ -30,7 +30,7 @@ class CategoriesService {
   }
 
   async getCategories() {
-    const result = await pool.query('SELECT id, name, created_at FROM categories');
+    const result = await pool.query('SELECT id, name, NULL AS description, created_at FROM categories');
     return result.rows;
   }
 

@@ -9,7 +9,7 @@ export const shorthands = undefined;
  * @returns {Promise<void> | void}
  */
 export const up = (pgm) => {
-  pgm.createTable('applications', {
+ pgm.createTable('applications', {
     id: { type: 'VARCHAR(50)', primaryKey: true },
     user_id: {
       type: 'VARCHAR(50)',

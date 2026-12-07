@@ -86,8 +86,8 @@ class JobsService {
                jobs.location_city,
                jobs.salary_min,
                jobs.salary_max,
-               jobs.is_salary_visible,
-               jobs.status
+               jobs.status,
+               companies.name AS company_name
              FROM jobs
              JOIN companies ON jobs.company_id = companies.id
              JOIN categories ON jobs.category_id = categories.id

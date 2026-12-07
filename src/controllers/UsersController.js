@@ -22,7 +22,7 @@ const UsersController = {
   async getUserById(req, res, next) {
     try {
       const { id } = req.params;
-      const cacheKey = 'user:${id}'
+      const cacheKey = `user:${id}`
 
       try{
         const cachedUser = await CacheServices.get(cacheKey);
